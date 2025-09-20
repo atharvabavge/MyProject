@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Models Hub - All AI Models in One Place</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: #ffffff !important;
+            text-decoration: none;
+        }
+
+        .hero-section {
+            padding: 6rem 0 4rem;
+            text-align: center;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+        }
+
+        .hero-section h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-section p {
+            font-size: 1.25rem;
+            color: #a0a0a0;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .provider-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .provider-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .provider-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s ease;
+        }
+
+        .provider-header:hover {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+        }
+
+        .provider-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            margin-right: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            position: relative;
+        }
+
+        .openai-icon { background: linear-gradient(135deg, #10a37f, #15b892); color: white; }
+        .gemini-icon { background: linear-gradient(135deg, #4285f4, #5a95f5); color: white; }
+        .claude-icon { background: linear-gradient(135deg, #f97316, #fb923c); color: white; }
+        .perplexity-icon { background: linear-gradient(135deg, #000000, #1a1a1a); color: white; }
+        .huggingface-icon { background: linear-gradient(135deg, #ff6b35, #ff8555); color: white; }
+
+        .provider-toggle {
+            margin-left: auto;
+            transition: transform 0.3s ease;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .provider-card.expanded .provider-toggle {
+            transform: rotate(180deg);
+        }
+
+        .models-list {
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .provider-card.collapsed .models-list {
+            display: none;
+        }
+
+        .provider-card.expanded .models-list {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                max-height: 0;
+            }
+            to {
+                opacity: 1;
+                max-height: 500px;
+            }
+        }
+
+        .model-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            color: #ffffff;
+        }
+
+        .model-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .model-card.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: rgba(102, 126, 234, 0.5);
+            color: white;
+        }
+
+        .model-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .model-description {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            color: #a0a0a0;
+        }
+
+        .model-card.selected .model-description {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .chat-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 18px;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 6px;
+        }
+
+        .ai-message {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border-bottom-left-radius: 6px;
+        }
+
+        .chat-input {
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-send {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .trending-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        .model-card-container {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-transparent">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-robot me-2"></i>AI Models Hub
+            </a>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container">
+            <h1>World's Most Powerful AIs.<br>One Chat.</h1>
+            <p>Stop juggling tabs and subscriptions - AI Models Hub gives you access to all best-in-class AI models for just one unified interface. Experience smarter & more accurate answers.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4">
+                <div class="providers-section">
+                    <h3 class="text-white mb-4">Available AI Providers</h3>
+
+                    <div id="providers-container">
+                        <!-- Providers will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h5 id="selected-model">Select an AI model to start chatting</h5>
+                    </div>
+
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="text-center text-muted mt-5">
+                            <i class="fas fa-comments fa-3x mb-3"></i>
+                            <p>Choose an AI model from the left panel to start a conversation</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-input">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="message-input" placeholder="Type your message here..." disabled style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: #ffffff; border-radius: 25px 0 0 25px;">
+                            <button class="btn btn-send" id="send-button" disabled>
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Getting response from AI...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        class AIModelsHub {
+            constructor() {
+                this.selectedProvider = null;
+                this.selectedModel = null;
+                this.providers = {};
+                this.loadProviders();
+                this.setupEventListeners();
+            }
+
+            async loadProviders() {
+                try {
+                    const response = await fetch('/api/models');
+                    const data = await response.json();
+
+                    if (data.ok) {
+                        this.providers = data.models;
+                        this.renderProviders();
+                    }
+                } catch (error) {
+                    console.error('Error loading providers:', error);
+                    this.showError('Failed to load AI providers');
+                }
+            }
+
+            renderProviders() {
+                const container = document.getElementById('providers-container');
+
+                Object.entries(this.providers).forEach(([providerKey, provider]) => {
+                    const providerCard = document.createElement('div');
+                    providerCard.className = 'provider-card collapsed';
+
+                    const iconClass = this.getProviderIconClass(providerKey);
+
+                    providerCard.innerHTML = `
+                        <div class="provider-header" data-provider="${providerKey}">
+                            <div class="provider-icon ${iconClass}">
+                                <i class="${this.getProviderIcon(providerKey)}"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-0">${provider.name}</h5>
+                                <small class="text-muted">${provider.models.length} models available</small>
+                            </div>
+                            <i class="fas fa-chevron-down provider-toggle"></i>
+                        </div>
+                        <div class="models-list">
+                            ${provider.models.map(model => this.renderModel(providerKey, model)).join('')}
+                        </div>
+                    `;
+
+                    container.appendChild(providerCard);
+                });
+            }
+
+            renderModel(providerKey, model) {
+                const isTrending = this.isModelTrending(providerKey, model.id);
+                return `
+                    <div class="model-card-container">
+                        <div class="model-card" data-provider="${providerKey}" data-model="${model.id}">
+                            <div class="model-name">${model.name}</div>
+                            <div class="model-description">${model.description}</div>
+                        </div>
+                        ${isTrending ? '<div class="trending-badge"><i class="fas fa-fire"></i></div>' : ''}
+                    </div>
+                `;
+            }
+
+            getProviderIconClass(provider) {
+                const classes = {
+                    openai: 'openai-icon',
+                    gemini: 'gemini-icon',
+                    claude: 'claude-icon',
+                    perplexity: 'perplexity-icon',
+                    huggingface: 'huggingface-icon'
+                };
+                return classes[provider] || 'bg-secondary';
+            }
+
+            getProviderIcon(provider) {
+                const icons = {
+                    openai: 'fas fa-brain',
+                    gemini: 'fab fa-google',
+                    claude: 'fas fa-user-circle',
+                    perplexity: 'fas fa-search',
+                    huggingface: 'fas fa-heart'
+                };
+                return icons[provider] || 'fas fa-robot';
+            }
+
+            isModelTrending(provider, modelId) {
+                const trendingModels = [
+                    'gpt-4', 'gemini-pro', 'claude-3-opus-20240229', 'llama-3.1-sonar-large-128k-online'
+                ];
+                return trendingModels.includes(modelId);
+            }
+
+            setupEventListeners() {
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('.model-card')) {
+                        this.selectModel(e.target.closest('.model-card'));
+                    }
+
+                    // Handle provider header clicks for accordion functionality
+                    if (e.target.closest('.provider-header')) {
+                        this.toggleProvider(e.target.closest('.provider-header'));
+                    }
+                });
+
+                document.getElementById('send-button').addEventListener('click', () => {
+                    this.sendMessage();
+                });
+
+                document.getElementById('message-input').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessage();
+                    }
+                });
+            }
+
+            toggleProvider(providerHeader) {
+                const providerCard = providerHeader.closest('.provider-card');
+                const isCollapsed = providerCard.classList.contains('collapsed');
+
+                // Close all other provider cards
+                document.querySelectorAll('.provider-card').forEach(card => {
+                    if (card !== providerCard) {
+                        card.classList.add('collapsed');
+                    }
+                });
+
+                // Toggle the clicked provider
+                if (isCollapsed) {
+                    providerCard.classList.remove('collapsed');
+                } else {
+                    providerCard.classList.add('collapsed');
+                }
+            }
+
+            selectModel(modelCard) {
+                // Remove previous selection
+                document.querySelectorAll('.model-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+
+                // Add selection to clicked card
+                modelCard.classList.add('selected');
+
+                this.selectedProvider = modelCard.dataset.provider;
+                this.selectedModel = modelCard.dataset.model;
+
+                const modelName = modelCard.querySelector('.model-name').textContent;
+                document.getElementById('selected-model').textContent = `Chatting with ${modelName}`;
+
+                // Enable input
+                document.getElementById('message-input').disabled = false;
+                document.getElementById('send-button').disabled = false;
+
+                // Clear previous messages
+                this.clearMessages();
+            }
+
+            async sendMessage() {
+                const input = document.getElementById('message-input');
+                const message = input.value.trim();
+
+                if (!message || !this.selectedProvider || !this.selectedModel) return;
+
+                // Add user message
+                this.addMessage(message, 'user');
+                input.value = '';
+
+                // Show loading
+                this.showLoading();
+
+                try {
+                    const response = await fetch('/api/ask', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            provider: this.selectedProvider,
+                            model: this.selectedModel,
+                            prompt: message
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.ok) {
+                        this.addMessage(data.data.text, 'ai');
+                    } else {
+                        this.addMessage(`Error: ${data.error}`, 'ai');
+                    }
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    this.addMessage('Sorry, there was an error processing your request.', 'ai');
+                } finally {
+                    this.hideLoading();
+                }
+            }
+
+            addMessage(text, sender) {
+                const messagesContainer = document.getElementById('chat-messages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}-message`;
+                messageDiv.textContent = text;
+                messagesContainer.appendChild(messageDiv);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+
+            clearMessages() {
+                const messagesContainer = document.getElementById('chat-messages');
+                messagesContainer.innerHTML = '';
+            }
+
+            showLoading() {
+                document.getElementById('loading').style.display = 'block';
+            }
+
+            hideLoading() {
+                document.getElementById('loading').style.display = 'none';
+            }
+
+            showError(message) {
+                alert(message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new AIModelsHub();
+        });
+    </script>
+</body>
+</html>
